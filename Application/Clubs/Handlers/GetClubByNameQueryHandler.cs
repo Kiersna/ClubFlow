@@ -27,21 +27,21 @@ namespace Application.Clubs.Handlers
             string MiastoKlubu;
             int pageNumber;
             int pageSize;
-            if(request.szukanyKlub.clubName == null)
+            if(request.szukanyKlub.ClubName == null)
             {
                 NazwaKlubu = "";
             }
             else
             {
-                NazwaKlubu = request.szukanyKlub.clubName;
+                NazwaKlubu = request.szukanyKlub.ClubName;
             }
-            if (request.szukanyKlub.clubCity == null)
+            if (request.szukanyKlub.ClubCity == null)
             {
                 MiastoKlubu = "";
             }
             else
             {
-                MiastoKlubu = request.szukanyKlub.clubCity;
+                MiastoKlubu = request.szukanyKlub.ClubCity;
             }
             if(request.szukanyKlub.PageNumber == null)
             {
@@ -61,8 +61,8 @@ namespace Application.Clubs.Handlers
             }
 
             var query = _dbContext.Clubs.Where(x => x.Name.Contains(NazwaKlubu) && x.City.Contains(MiastoKlubu));
-            bool isDescending = request.szukanyKlub.sortDirection?.Equals("desc", StringComparison.OrdinalIgnoreCase) ?? false;
-            query = (request.szukanyKlub.sortBy?.ToLower()) switch
+            bool isDescending = request.szukanyKlub.SortDirection?.Equals("desc", StringComparison.OrdinalIgnoreCase) ?? false;
+            query = (request.szukanyKlub.SortBy?.ToLower()) switch
             {
                 "createdAt" => isDescending ? query.OrderByDescending(c => c.CreatedAt) : query.OrderBy(c => c.CreatedAt), // czemu nie OrderBy(CreatedAt) - bo dzieki tej krotkiej lambdzie szukamy wewnatrz obiektu a tak szukalibysmy zmiennej CreatedAt wewnatrz metody 
                 "name" => isDescending ? query.OrderByDescending(c => c.Name) : query.OrderBy(c => c.Name),
@@ -70,16 +70,18 @@ namespace Application.Clubs.Handlers
                 _ => isDescending ? query.OrderByDescending(c => c.CreatedAt) : query.OrderBy(c => c.CreatedAt)
             };
             var totalItems = await query.CountAsync(cancellationToken);
+            
             var items = await query
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .Select(x => new ClubDto(x.Name, x.City))
                 .ToListAsync(cancellationToken);
             var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            if (request.szukanyKlub.PageNumber > totalPages)
+            if ((request.szukanyKlub.PageNumber > totalPages || request.szukanyKlub.PageNumber < 1) && totalPages > 0)
             { 
                 throw new KeyNotFoundException($"Strona {pageNumber} nie istnieje. Ostatnia strona to {totalPages}.");
             }
+            
             return new Application.Common.PagedResult<ClubDto>(items, totalItems, pageNumber, pageSize);
         }
     }

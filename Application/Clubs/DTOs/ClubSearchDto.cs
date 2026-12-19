@@ -7,9 +7,9 @@ namespace Application.Clubs.DTOs
 {
     public class ClubSearchDto : PaginationParams
     {
-        public string? clubName;
-        public string? clubCity;
-        public string? sortBy;
-        public string? sortDirection;
+        public string? ClubName { get; set; }
+        public string? ClubCity { get; set; }
+        public string? SortBy { get; set; }
+        public string? SortDirection { get; set; }
     }
 }
